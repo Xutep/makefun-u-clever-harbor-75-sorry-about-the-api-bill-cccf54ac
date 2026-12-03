@@ -35,12 +35,21 @@ def main() -> int:
     if not LINE.strip():
         print("entry is blank", file=sys.stderr)
         return 1
+    if "\n" in LINE or "\r" in LINE:
+        print("entry must be a single line", file=sys.stderr)
+        return 1
 
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(LINE)
+    with open(path, "r", encoding="utf-8") as f:
+        written = f.read()
+    if written != LINE:
+        print("written entry does not match the program's line",
+              file=sys.stderr)
+        return 1
     print(f"wrote {len(words)} words / {len(LINE)} chars to {path}")
     return 0
 
